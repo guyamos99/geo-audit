@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEO-Audit — Free AI Search Visibility &amp; llms.txt Checker</title>
+  <meta name="description" content="Audit whether ChatGPT, Claude, and Perplexity can crawl and cite your site. Check AI bots, /llms.txt readiness, SSR readability, and JSON-LD free.">
+  <link rel="canonical" href="https://geo-audit.pages.dev/">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://geo-audit.pages.dev/">
+  <meta property="og:title" content="GEO-Audit — Free AI Search Visibility &amp; llms.txt Checker">
+  <meta property="og:description" content="Check AI crawler access (GPTBot, ClaudeBot, PerplexityBot), validate /llms.txt, catch SPA shell traps, and generate a ready-to-deploy llms.txt in 3 seconds.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "GEO-Audit",
+        "url": "https://geo-audit.pages.dev/"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "GEO-Audit",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web, macOS, Linux, Windows (Node.js 20+)",
+        "url": "https://geo-audit.pages.dev/",
+        "description": "Zero-dependency Generative Engine Optimization (GEO) and llms.txt visibility auditor for websites, SaaS products, and agencies.",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "GEO-Audit Free Open-Core",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "GEO-Audit Pro Toolkit",
+            "price": "29",
+            "priceCurrency": "USD"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is Generative Engine Optimization (GEO)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Generative Engine Optimization (GEO) ensures AI answer engines such as ChatGPT Search, Claude, Perplexity, and Google Gemini can fetch, parse, trust, and accurately cite your website content."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is /llms.txt and why does it matter?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "/llms.txt is a plain-text Markdown index published at your domain root following the llmstxt.org standard. It directs AI agents and coding assistants straight to your most authoritative pages without HTML boilerplate."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do React or client-side SPA sites lose AI search traffic?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Most AI retrieval bots fetch raw HTML without executing heavy client-side JavaScript bundles. If your server only returns an empty root div, AI engines see zero product content to cite."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is GEO-Audit Pro different from the free web tool?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The free tool audits one page at a time. GEO-Audit Pro is a self-contained local toolkit ($29 one-time) that crawls up to 500 pages via sitemap.xml, generates both llms.txt and llms-full.txt, produces white-label HTML/PDF client reports, and includes a drop-in GitHub Action for automated CI sync."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#audit" class="brand" aria-label="GEO-Audit home">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" fill="#1D4ED8"/>
+          <circle cx="12" cy="12" r="4.5" stroke="#FFFFFF" stroke-width="2"/>
+          <path d="M12 5V7.5M12 16.5V19M5 12H7.5M16.5 12H19" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">GEO-Audit</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#audit">Audit Tool</a>
+        <a href="#rubric">Scoring</a>
+        <a href="#pricing">Pro Toolkit</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/guyamos99/geo-audit" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+
+      <a href="https://amosphere817.gumroad.com/l/geo-audit-pro" class="btn btn-primary btn-sm js-pro-cta" id="nav-pro-cta">
+        Get Pro ($29)
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero & Live Tool -->
+    <section id="audit" class="hero-section">
+      <div class="container hero-inner">
+        <h1 class="hero-title">Is your website invisible to ChatGPT, Claude &amp; Perplexity?</h1>
+        <p class="hero-subtitle">
+          Run an instant 100-point Generative Engine Optimization audit. Inspect 7 AI crawler rules in
+          <code>robots.txt</code>, validate <code>/llms.txt</code>, catch JS-only SPA traps, and export a ready-to-deploy
+          <code>llms.txt</code> in seconds — free, zero signup.
+        </p>
+
+        <form id="audit-form" class="audit-form" novalidate>
+          <label for="url-input" class="sr-only">Website URL to audit</label>
+          <div class="input-group">
+            <input
+              id="url-input"
+              name="url"
+              type="url"
+              inputmode="url"
+              autocomplete="url"
+              placeholder="https://yourdomain.com"
+              aria-describedby="form-status"
+              required
+            >
+            <button id="audit-submit" type="submit" class="btn btn-primary btn-lg">
+              <span class="btn-label">Run Free Audit</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+        </form>
+
+        <div class="presets-row" role="group" aria-label="Interactive sample audits">
+          <span class="presets-label">Try an instant sample:</span>
+          <button type="button" class="preset-btn" id="preset-healthy" data-preset="healthy">
+            Sample: Healthy SaaS (96)
+          </button>
+          <button type="button" class="preset-btn" id="preset-blocked" data-preset="blocked">
+            Sample: Blocked AI Search (47)
+          </button>
+          <button type="button" class="preset-btn" id="preset-spa" data-preset="spa">
+            Sample: JS-Only SPA Trap (31)
+          </button>
+        </div>
+
+        <div id="form-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+      </div>
+    </section>
+
+    <!-- Live Audit Results Workspace -->
+    <section id="results" class="results-section" aria-live="polite" hidden>
+      <div class="container">
+        <article class="report-shell">
+          <!-- Executive Summary Header -->
+          <div class="report-header">
+            <div class="report-meta">
+              <div class="report-meta-top">
+                <span class="meta-kicker" id="result-mode-badge">Live Audit Report</span>
+                <span class="meta-http" id="result-http-status">HTTP 200</span>
+              </div>
+              <h2 class="report-url" id="result-url">https://example.com</h2>
+              <p class="report-verdict" id="result-verdict"></p>
+              <p class="report-timestamp" id="result-timestamp"></p>
+            </div>
+
+            <div class="score-widget" aria-label="Overall GEO score">
+              <div class="score-ring-wrap">
+                <svg class="score-ring" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
+                  <circle class="score-ring-track" cx="60" cy="60" r="50" />
+                  <circle class="score-ring-fill" id="score-ring-circle" cx="60" cy="60" r="50" />
+                </svg>
+                <div class="score-ring-center">
+                  <span class="score-number" id="result-score">0</span>
+                  <span class="score-denom">/100</span>
+                </div>
+              </div>
+              <div class="grade-pill" id="result-grade">Grade A</div>
+            </div>
+          </div>
+
+          <!-- 5-Pillar Breakdown -->
+          <div class="report-block">
+            <div class="block-heading-row">
+              <h3>5-Pillar Score Breakdown</h3>
+              <span class="block-caption">Transparent weighted 100-point rubric</span>
+            </div>
+            <div class="pillars-list" id="pillars-container"></div>
+          </div>
+
+          <!-- 7 AI Crawlers Table -->
+          <div class="report-block">
+            <div class="block-heading-row">
+              <h3>AI Crawler Access Matrix</h3>
+              <span class="block-caption" id="bots-summary-caption">Evaluated per RFC 9309</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Crawler</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Vendor</th>
+                    <th scope="col">Purpose</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Matched Rule</th>
+                  </tr>
+                </thead>
+                <tbody id="bots-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Prioritized Fixes -->
+          <div class="report-block">
+            <div class="block-heading-row">
+              <h3>Prioritized Remediation Fixes</h3>
+              <span class="block-caption" id="fixes-count-caption">0 issues</span>
+            </div>
+            <div class="fixes-list" id="fixes-container"></div>
+          </div>
+
+          <!-- Interactive llms.txt Workspace -->
+          <div class="report-block">
+            <div class="block-heading-row">
+              <div>
+                <h3>Ready-to-Deploy <code>llms.txt</code> Draft</h3>
+                <p class="block-subtext">
+                  Edit directly below, then save to your site root at <code>/llms.txt</code>.
+                </p>
+              </div>
+              <div class="workspace-actions">
+                <span class="token-chip" id="llms-token-count">~0 tokens</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="copy-llms-btn">
+                  Copy llms.txt
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" id="download-llms-btn">
+                  Download .txt
+                </button>
+              </div>
+            </div>
+            <label for="llms-editor" class="sr-only">Generated llms.txt content</label>
+            <textarea id="llms-editor" class="code-editor" rows="12" spellcheck="false"></textarea>
+          </div>
+
+          <!-- Contextual Upgrade Bar -->
+          <div class="upgrade-strip">
+            <div class="upgrade-strip-copy">
+              <strong>Need full-site coverage?</strong>
+              <span>Crawl up to 500 pages via <code>sitemap.xml</code>, build <code>llms-full.txt</code>, automate weekly PRs with GitHub Actions, and export white-label agency reports.</span>
+            </div>
+            <a href="https://amosphere817.gumroad.com/l/geo-audit-pro" class="btn btn-primary btn-sm js-pro-cta">
+              Upgrade to Pro — $29
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Transparent Scoring Rubric -->
+    <section id="rubric" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>How the 100-Point GEO Score Works</h2>
+          <p>
+            No black-box heuristics. Every point maps directly to concrete technical signals used by
+            modern AI answer engines and retrieval pipelines.
+          </p>
+        </div>
+
+        <ol class="rubric-list">
+          <li class="rubric-item">
+            <span class="rubric-num">01</span>
+            <div class="rubric-body">
+              <h3>AI Bot Access</h3>
+              <p>
+                Parses your <code>/robots.txt</code> strictly per RFC 9309, scoring live search &amp; citation crawlers
+                (<code>OAI-SearchBot</code>, <code>ChatGPT-User</code>, <code>ClaudeBot</code>, <code>PerplexityBot</code>)
+                plus <code>noindex</code>/<code>noai</code> headers — while treating optional training bots
+                (<code>GPTBot</code>, <code>Google-Extended</code>, <code>Applebot-Extended</code>) as penalty-free opt-outs.
+              </p>
+            </div>
+            <span class="rubric-weight">25 pts</span>
+          </li>
+
+          <li class="rubric-item">
+            <span class="rubric-num">02</span>
+            <div class="rubric-body">
+              <h3><code>/llms.txt</code> Readiness</h3>
+              <p>
+                Checks that <code>/llms.txt</code> returns plain text or Markdown (catching catch-all SPA
+                HTML 404 fallbacks), validates the <code># H1</code> title, <code>&gt; summary</code>
+                blockquote, structured Markdown links, and bonus <code>/llms-full.txt</code> availability.
+              </p>
+            </div>
+            <span class="rubric-weight">25 pts</span>
+          </li>
+
+          <li class="rubric-item">
+            <span class="rubric-num">03</span>
+            <div class="rubric-body">
+              <h3>SSR &amp; Raw HTML Readability</h3>
+              <p>
+                Detects client-only React, Vue, and Next.js SPA shells where raw HTML ships an empty
+                mount container with under 60 visible words, plus checks single-H1 discipline and
+                semantic <code>&lt;main&gt;</code> / <code>&lt;article&gt;</code> landmarks.
+              </p>
+            </div>
+            <span class="rubric-weight">20 pts</span>
+          </li>
+
+          <li class="rubric-item">
+            <span class="rubric-num">04</span>
+            <div class="rubric-body">
+              <h3>Structured Data (JSON-LD)</h3>
+              <p>
+                Validates every <code>application/ld+json</code> script block for syntax integrity and
+                verifies high-value Schema.org entities including <code>Organization</code>,
+                <code>SoftwareApplication</code>, <code>Product</code>, <code>Article</code>, and <code>FAQPage</code>.
+              </p>
+            </div>
+            <span class="rubric-weight">15 pts</span>
+          </li>
+
+          <li class="rubric-item">
+            <span class="rubric-num">05</span>
+            <div class="rubric-body">
+              <h3>Citability &amp; Metadata</h3>
+              <p>
+                Evaluates title clarity, meta description quality, canonical URL hygiene, OpenGraph
+                preview tags, and clean H1-to-H2 section hierarchy so AI engines can quote passages accurately.
+              </p>
+            </div>
+            <span class="rubric-weight">15 pts</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Free vs Pro Comparison -->
+    <section id="pricing" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2>Free Open-Core vs. GEO-Audit Pro</h2>
+          <p>
+            Start auditing any URL for free today. Upgrade once for full-site crawling, automated
+            GitHub Actions sync, and white-label client reporting — no recurring subscription.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Free Plan -->
+          <article class="pricing-card">
+            <div class="pricing-card-head">
+              <h3>Free Open-Core</h3>
+              <div class="price-row">
+                <span class="price-amount">$0</span>
+                <span class="price-term">MIT Licensed</span>
+              </div>
+              <p class="pricing-desc">
+                Everything you need to diagnose a landing page and bootstrap your first <code>llms.txt</code>.
+              </p>
+            </div>
+
+            <ul class="feature-list">
+              <li>Instant single-page web auditor (zero signup)</li>
+              <li>7 AI crawler RFC 9309 <code>robots.txt</code> matrix</li>
+              <li><code>/llms.txt</code> validator &amp; HTML-fallback detector</li>
+              <li>JS-only SPA shell trap &amp; JSON-LD checks</li>
+              <li>Single-page <code>llms.txt</code> draft preview &amp; download</li>
+              <li>Open-source single-page Node.js CLI with <code>--min-score</code></li>
+            </ul>
+
+            <a href="#audit" class="btn btn-secondary btn-block">Run Free Audit Above</a>
+            <p class="pricing-note">
+              MIT open-source CLI &amp; engine —
+              <a href="https://github.com/guyamos99/geo-audit" target="_blank" rel="noopener noreferrer">View on GitHub</a>.
+            </p>
+          </article>
+
+          <!-- Pro Plan -->
+          <article class="pricing-card pricing-card-pro">
+            <div class="pricing-card-head">
+              <div class="pricing-title-row">
+                <h3>GEO-Audit Pro Toolkit</h3>
+                <span class="pricing-tag">One-Time Purchase</span>
+              </div>
+              <div class="price-row">
+                <span class="price-amount">$29</span>
+                <span class="price-term">one-time · zero subscriptions</span>
+              </div>
+              <p class="pricing-desc">
+                Built for SaaS founders, SEO engineers, and agencies managing production websites and client deliverables.
+              </p>
+            </div>
+
+            <ul class="feature-list">
+              <li><strong>Local 500-Page Sitemap Crawler</strong> — parses <code>robots.txt</code>, nested <code>sitemapindex</code> XML, and BFS links with bounded concurrency</li>
+              <li><strong>Full <code>llms.txt</code> + <code>llms-full.txt</code> Generator</strong> — builds site-wide grouped indexes and clean Markdown digests with token counts</li>
+              <li><strong>Auto-Updating GitHub Action</strong> — drop-in <code>geo-audit-sync.yml</code> workflow with CI <code>--min-score</code> gate and automatic PRs</li>
+              <li><strong>White-Label HTML/PDF Executive Report</strong> — printable client-ready audit reports with custom <code>--brand "Your Agency"</code> header</li>
+              <li><strong>Commercial Agency License</strong> — unlimited personal and client website audits</li>
+              <li><strong>Zero External Dependencies</strong> — self-contained Node.js 20+/24 ESM ZIP, works offline or in CI</li>
+            </ul>
+
+            <a href="https://amosphere817.gumroad.com/l/geo-audit-pro" class="btn btn-primary btn-block btn-lg js-pro-cta" id="pricing-pro-cta">
+              Get GEO-Audit Pro — $29
+            </a>
+            <p class="pricing-note" id="pro-cta-note">
+              Instant ZIP download · 14-day no-questions-asked refund · Works on macOS, Linux, Windows &amp; GitHub Actions.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="container container-narrow">
+        <div class="section-header">
+          <h2>Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>What is Generative Engine Optimization (GEO)?</summary>
+            <p>
+              Generative Engine Optimization (GEO) is the technical practice of making your website
+              discoverable, crawlable, and cleanly extractable by AI answer engines like ChatGPT Search,
+              Claude, Perplexity, and Google Gemini. Traditional SEO optimizes for blue links; GEO ensures
+              AI systems can actually read and cite your pages accurately.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>What is <code>/llms.txt</code> and why does it catch SPA 404 fallbacks?</summary>
+            <p>
+              <code>/llms.txt</code> is a lightweight Markdown index placed at your domain root
+              (specified at llmstxt.org) that summarizes your site and links to authoritative pages.
+              Many single-page apps accidentally return HTTP 200 with their HTML <code>index.html</code>
+              for unknown paths like <code>/llms.txt</code> — GEO-Audit explicitly catches and flags that trap.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Why do client-side React or Vue apps score poorly for AI visibility?</summary>
+            <p>
+              Unlike Googlebot's headless Chrome renderer, most AI retrieval crawlers fetch raw HTTP HTML
+              and do not wait for client-side JavaScript bundles to hydrate. If your initial HTML contains
+              only an empty <code>&lt;div id="root"&gt;&lt;/div&gt;</code>, AI search engines see an empty page.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Does GEO-Audit store my website data or require API keys?</summary>
+            <p>
+              No. The free web auditor runs statelessly on Cloudflare Pages Functions with zero database
+              storage, zero tracking cookies, and strict SSRF protections. The Pro Toolkit runs 100% locally
+              on your own machine or inside your GitHub Actions runner with zero external npm dependencies.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Can agencies use GEO-Audit Pro for paid client audits?</summary>
+            <p>
+              Yes. Your $29 one-time purchase includes a Commercial Agency License covering unlimited
+              personal and client websites. Pass <code>--brand "Your Agency Name"</code> to generate
+              white-label executive HTML reports ready to print or save directly as client PDFs.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>What runtime is required for the CLI and Pro Toolkit?</summary>
+            <p>
+              Node.js 20 LTS or Node.js 24 LTS with zero <code>npm install</code> step required. Unzip
+              <code>geo-audit-pro-v1.0.0.zip</code> and run <code>node bin/geo-audit-pro.mjs https://yoursite.com</code>
+              immediately.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <strong>GEO-Audit</strong>
+        <span>Zero-dependency AI Search Visibility &amp; <code>llms.txt</code> toolkit.</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/guyamos99/geo-audit" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/llms-full.txt">llms-full.txt</a>
+        <a href="/robots.txt">robots.txt</a>
+        <a href="/sitemap.xml">sitemap.xml</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

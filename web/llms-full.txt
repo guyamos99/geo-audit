@@ -1,0 +1,25 @@
+# GEO-Audit — Full Context
+
+> Zero-dependency Generative Engine Optimization (GEO) and llms.txt visibility auditor for websites, SaaS products, and agencies.
+
+- Source: https://geo-audit.pages.dev/
+- Pages Indexed: 1
+- Estimated Tokens: ~420
+
+---
+
+## GEO-Audit Overview
+URL: https://geo-audit.pages.dev/
+
+GEO-Audit evaluates whether AI search engines (ChatGPT Search, Claude, Perplexity, Google Gemini, Apple Intelligence) can crawl, parse, trust, and accurately cite your website.
+
+### 100-Point Transparent Scoring Rubric
+1. **AI Bot Access (25 pts):** RFC 9309 robots.txt evaluation for GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended, and Applebot-Extended, plus page-level meta robots and X-Robots-Tag checks.
+2. **llms.txt Readiness (25 pts):** Verifies /llms.txt returns HTTP 200 plain text/Markdown (not an HTML SPA fallback), valid `# H1`, `> blockquote`, structured Markdown links, and bonus `/llms-full.txt` availability.
+3. **SSR & Raw HTML Readability (20 pts):** Detects JS-only SPA shells (empty `#root`/`#app`/`#__next` with low raw word counts), checks H1 presence and semantic `<main>`/`<article>` landmarks.
+4. **Structured Data / JSON-LD (15 pts):** Parses all `application/ld+json` blocks, catches syntax errors, and rewards core Schema.org entities (Organization, SoftwareApplication, Product, Article, FAQPage, WebSite).
+5. **Citability & Metadata (15 pts):** Audits title length, meta description quality, canonical URL, OpenGraph tags, and heading hierarchy.
+
+### Editions
+- **Free Open-Core ($0, MIT License):** Free single-page web auditor on Cloudflare Pages and single-page Node.js CLI (`geo-audit <url>`).
+- **GEO-Audit Pro Toolkit ($29 one-time, Commercial Agency License):** Self-contained zero-dependency Node.js 20+/24 package featuring a local 500-page sitemap & BFS crawler, full `llms.txt` + `llms-full.txt` generation with token counts, white-label printable HTML/PDF Executive Audit Reports (`--brand`), and a drop-in GitHub Actions CI sync workflow (`geo-audit-sync.yml`).

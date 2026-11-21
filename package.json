@@ -1,0 +1,27 @@
+{
+  "name": "geo-audit",
+  "version": "1.0.0",
+  "description": "Zero-dependency AI Search Visibility (GEO) & llms.txt audit engine, CLI, and Cloudflare Pages web app.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "geo-audit": "./cli/geo-audit.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/test_geo_audit.mjs"
+  },
+  "keywords": [
+    "geo",
+    "generative-engine-optimization",
+    "llms-txt",
+    "ai-search",
+    "robots-txt",
+    "seo",
+    "chatgpt",
+    "claude",
+    "perplexity"
+  ]
+}

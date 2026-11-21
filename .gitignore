@@ -1,0 +1,17 @@
+node_modules/
+.DS_Store
+.wrangler/
+*.log
+coverage/
+geo-audit-out/
+__pycache__/
+*.pyc
+.env
+.env.*
+
+# Private Pro Pack, build artifacts, and internal launch files (never commit to public open-core repo)
+pro/
+dist/
+marketing/
+scripts/
+LAUNCH_GUIDE_5_CLICKS_HE.md
