@@ -343,7 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const configuredConstUrl =
     typeof GUMROAD_PRO_URL === 'string' &&
     GUMROAD_PRO_URL.startsWith('http') &&
-    !GUMROAD_PRO_URL.includes('https://amosphere817.gumroad.com/l/geo-audit-pro')
+    !GUMROAD_PRO_URL.includes('REPLACE_WITH_YOUR_GUMROAD_URL')
       ? GUMROAD_PRO_URL
       : '';
 
@@ -351,7 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const attrHref = (el.getAttribute('href') || '').trim();
     const resolvedUrl =
       configuredConstUrl ||
-      (attrHref.startsWith('http') && !attrHref.includes('https://amosphere817.gumroad.com/l/geo-audit-pro')
+      (attrHref.startsWith('http') && !attrHref.includes('REPLACE_WITH_YOUR_GUMROAD_URL')
         ? attrHref
         : '');
 
