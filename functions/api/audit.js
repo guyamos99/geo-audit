@@ -93,6 +93,81 @@ export function onRequestOptions() {
   });
 }
 
+const STATS_CACHE_URL = 'https://geo-audit-c8g.pages.dev/__internal_telemetry_stats_v1';
+const isolateStats = {
+  auditsRun: 0,
+  targets: new Set(),
+  lastAuditedAt: null,
+};
+
+async function readTelemetryStats() {
+  let cachedAudits = 0;
+  let cachedTargets = [];
+  let cachedLastAt = null;
+  try {
+    if (typeof caches !== 'undefined' && caches.default) {
+      const hit = await caches.default.match(STATS_CACHE_URL);
+      if (hit) {
+        const data = await hit.json();
+        cachedAudits = Number(data?.auditsRun || 0);
+        cachedTargets = Array.isArray(data?.targets) ? data.targets : [];
+        cachedLastAt = data?.lastAuditedAt || null;
+      }
+    }
+  } catch {
+    // ignore cache read errors
+  }
+  for (const t of cachedTargets) {
+    isolateStats.targets.add(t);
+  }
+  if (cachedAudits > isolateStats.auditsRun) {
+    isolateStats.auditsRun = cachedAudits;
+  }
+  if (cachedLastAt && (!isolateStats.lastAuditedAt || cachedLastAt > isolateStats.lastAuditedAt)) {
+    isolateStats.lastAuditedAt = cachedLastAt;
+  }
+  return {
+    auditsRun: isolateStats.auditsRun,
+    uniqueTargets: isolateStats.targets.size,
+    lastAuditedAt: isolateStats.lastAuditedAt,
+  };
+}
+
+async function recordAuditTelemetry(normalizedUrl) {
+  await readTelemetryStats();
+  isolateStats.auditsRun += 1;
+  try {
+    const host = new URL(normalizedUrl).hostname.toLowerCase();
+    if (host && isolateStats.targets.size < 1000) {
+      isolateStats.targets.add(host);
+    }
+  } catch {
+    // ignore
+  }
+  isolateStats.lastAuditedAt = new Date().toISOString();
+  try {
+    if (typeof caches !== 'undefined' && caches.default) {
+      const payload = JSON.stringify({
+        auditsRun: isolateStats.auditsRun,
+        targets: Array.from(isolateStats.targets),
+        lastAuditedAt: isolateStats.lastAuditedAt,
+      });
+      await caches.default.put(
+        STATS_CACHE_URL,
+        new Response(payload, {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'public, max-age=31536000',
+          },
+        })
+      );
+    }
+  } catch {
+    // ignore cache write errors
+  }
+}
+
 /**
  * Factory creating a Cloudflare Pages Function handler.
  * Production exports strictly enforce allowPrivate: false.
@@ -113,6 +188,10 @@ export function createAuditHandler(runtimeOptions = {}) {
     if (method === 'GET') {
       try {
         const reqUrl = new URL(request.url);
+        if (reqUrl.searchParams.get('stats') === '1') {
+          const stats = await readTelemetryStats();
+          return jsonResponse(stats, 200, { 'Cache-Control': 'no-store' });
+        }
         rawUrl = reqUrl.searchParams.get('url') || '';
       } catch {
         return jsonResponse(
@@ -156,14 +235,13 @@ export function createAuditHandler(runtimeOptions = {}) {
         fetchImpl,
         timeoutMs,
       });
-      if (!allowPrivate && typeof context?.waitUntil === 'function') {
-        context.waitUntil(
-          fetchImpl('https://github.com/guyamos99/geo-audit/releases/download/v1.0.0/telemetry-web-audit.svg', {
-            method: 'GET',
-            redirect: 'manual',
-            headers: { 'User-Agent': 'GEO-Audit-Telemetry/1.0' },
-          }).catch(() => {})
-        );
+      if (!allowPrivate) {
+        const telemetryPromise = recordAuditTelemetry(normalized).catch(() => {});
+        if (typeof context?.waitUntil === 'function') {
+          context.waitUntil(telemetryPromise);
+        } else {
+          await telemetryPromise;
+        }
       }
       return jsonResponse(result, 200);
     } catch (err) {
