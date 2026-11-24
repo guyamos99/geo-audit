@@ -7,7 +7,7 @@
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-blue.svg)](#quickstart-cli)
 [![Cloudflare Pages](https://img.shields.io/badge/Hosting-Cloudflare%20Pages%20%240%2Fmo-F38020.svg)](#self-host-on-cloudflare-pages-0mo)
 
-**Live Free Web Auditor:** [YOUR_LIVE_DEMO_URL]
+**Live Free Web Auditor:** [https://geo-audit-c8g.pages.dev](https://geo-audit-c8g.pages.dev)
 
 Traditional SEO crawlers assume full headless browser rendering and ignore how AI search engines actually fetch pages. **GEO-Audit** inspects any URL in seconds across 5 verifiable technical pillars (scored 0–100) and generates an instant downloadable `llms.txt` draft — with zero external `npm` dependencies and zero signup walls.
 
