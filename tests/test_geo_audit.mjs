@@ -710,7 +710,7 @@ describe('Dogfooding GEO-Audit web/ landing page & security headers', () => {
     ]);
 
     const withoutFull = auditPage({
-      url: 'https://geo-audit.pages.dev/',
+      url: 'https://geo-audit-c8g.pages.dev/',
       html,
       htmlStatus: 200,
       robotsTxt,
@@ -727,7 +727,7 @@ describe('Dogfooding GEO-Audit web/ landing page & security headers', () => {
     );
 
     const withFull = auditPage({
-      url: 'https://geo-audit.pages.dev/',
+      url: 'https://geo-audit-c8g.pages.dev/',
       html,
       htmlStatus: 200,
       robotsTxt,
@@ -768,7 +768,7 @@ describe('functions/api/audit.js — Cloudflare Pages Function', () => {
 
   it('rejects missing, malformed, non-standard port, and SSRF URLs with HTTP 400', async () => {
     const missingRes = await onRequestGet({
-      request: new Request('https://geo-audit.pages.dev/api/audit'),
+      request: new Request('https://geo-audit-c8g.pages.dev/api/audit'),
     });
     assert.equal(missingRes.status, 400);
 
@@ -782,7 +782,7 @@ describe('functions/api/audit.js — Cloudflare Pages Function', () => {
     ]) {
       const res = await onRequestGet({
         request: new Request(
-          `https://geo-audit.pages.dev/api/audit?url=${encodeURIComponent(badUrl)}`
+          `https://geo-audit-c8g.pages.dev/api/audit?url=${encodeURIComponent(badUrl)}`
         ),
       });
       assert.equal(res.status, 400, `Expected 400 for ${badUrl}`);
@@ -794,7 +794,7 @@ describe('functions/api/audit.js — Cloudflare Pages Function', () => {
   it('rejects oversized POST JSON bodies (> 4096 bytes) with HTTP 413', async () => {
     const oversizedBody = JSON.stringify({ url: `https://example.com/${'a'.repeat(5000)}` });
     const res = await onRequestPost({
-      request: new Request('https://geo-audit.pages.dev/api/audit', {
+      request: new Request('https://geo-audit-c8g.pages.dev/api/audit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: oversizedBody,
@@ -806,7 +806,7 @@ describe('functions/api/audit.js — Cloudflare Pages Function', () => {
 
     // Also test declared Content-Length > 4096
     const resDeclared = await onRequestPost({
-      request: new Request('https://geo-audit.pages.dev/api/audit', {
+      request: new Request('https://geo-audit-c8g.pages.dev/api/audit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Content-Length': '99999' },
         body: '{}',
@@ -847,7 +847,7 @@ describe('functions/api/audit.js — Cloudflare Pages Function', () => {
     // Primary GET /api/audit?url=... (used by web/app.js for Cloudflare edge caching)
     const getRes = await handler({
       request: new Request(
-        'https://geo-audit.pages.dev/api/audit?url=edge-saas.example.com',
+        'https://geo-audit-c8g.pages.dev/api/audit?url=edge-saas.example.com',
         { method: 'GET' }
       ),
     });
@@ -861,7 +861,7 @@ describe('functions/api/audit.js — Cloudflare Pages Function', () => {
 
     // POST /api/audit still supported for small JSON payloads
     const postRes = await handler({
-      request: new Request('https://geo-audit.pages.dev/api/audit', {
+      request: new Request('https://geo-audit-c8g.pages.dev/api/audit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: 'edge-saas.example.com' }),

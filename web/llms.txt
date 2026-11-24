@@ -3,12 +3,12 @@
 > Zero-dependency Generative Engine Optimization (GEO) and llms.txt visibility auditor for websites, SaaS products, and agencies.
 
 ## Key Pages
-- [GEO-Audit Home & Free Auditor](https://geo-audit.pages.dev/): Run a free 100-point AI visibility audit for any public URL, inspect 7 AI crawler rules, and generate a valid llms.txt file.
-- [100-Point GEO Scoring Rubric](https://geo-audit.pages.dev/#rubric): Transparent weighted rubric across AI Bot Access (25 pts), llms.txt Readiness (25 pts), SSR & Raw HTML (20 pts), Structured Data (15 pts), and Citability & Metadata (15 pts).
+- [GEO-Audit Home & Free Auditor](https://geo-audit-c8g.pages.dev/): Run a free 100-point AI visibility audit for any public URL, inspect 7 AI crawler rules, and generate a valid llms.txt file.
+- [100-Point GEO Scoring Rubric](https://geo-audit-c8g.pages.dev/#rubric): Transparent weighted rubric across AI Bot Access (25 pts), llms.txt Readiness (25 pts), SSR & Raw HTML (20 pts), Structured Data (15 pts), and Citability & Metadata (15 pts).
 
 ## Product & Pricing
-- [Free Open-Core vs. GEO-Audit Pro ($29)](https://geo-audit.pages.dev/#pricing): Compare the MIT single-page web tool and CLI against the $29 one-time Pro Toolkit with 500-page sitemap crawling, llms-full.txt generation, GitHub Actions CI sync, and white-label HTML/PDF executive reports.
-- [Frequently Asked Questions](https://geo-audit.pages.dev/#faq): Answers on GEO, llms.txt, SPA shell traps, data privacy, and commercial agency licensing.
+- [Free Open-Core vs. GEO-Audit Pro ($29)](https://geo-audit-c8g.pages.dev/#pricing): Compare the MIT single-page web tool and CLI against the $29 one-time Pro Toolkit with 500-page sitemap crawling, llms-full.txt generation, GitHub Actions CI sync, and white-label HTML/PDF executive reports.
+- [Frequently Asked Questions](https://geo-audit-c8g.pages.dev/#faq): Answers on GEO, llms.txt, SPA shell traps, data privacy, and commercial agency licensing.
 
 ## Full Context
-- [Full Markdown Context Digest](https://geo-audit.pages.dev/llms-full.txt): Consolidated single-request Markdown overview of GEO-Audit capabilities and rubric.
+- [Full Markdown Context Digest](https://geo-audit-c8g.pages.dev/llms-full.txt): Consolidated single-request Markdown overview of GEO-Audit capabilities and rubric.

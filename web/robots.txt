@@ -23,4 +23,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://geo-audit.pages.dev/sitemap.xml
+Sitemap: https://geo-audit-c8g.pages.dev/sitemap.xml

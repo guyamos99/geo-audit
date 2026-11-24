@@ -2,14 +2,14 @@
 
 > Zero-dependency Generative Engine Optimization (GEO) and llms.txt visibility auditor for websites, SaaS products, and agencies.
 
-- Source: https://geo-audit.pages.dev/
+- Source: https://geo-audit-c8g.pages.dev/
 - Pages Indexed: 1
 - Estimated Tokens: ~420
 
 ---
 
 ## GEO-Audit Overview
-URL: https://geo-audit.pages.dev/
+URL: https://geo-audit-c8g.pages.dev/
 
 GEO-Audit evaluates whether AI search engines (ChatGPT Search, Claude, Perplexity, Google Gemini, Apple Intelligence) can crawl, parse, trust, and accurately cite your website.
 

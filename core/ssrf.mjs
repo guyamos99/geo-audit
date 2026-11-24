@@ -6,7 +6,7 @@
 export const DEFAULT_TIMEOUT_MS = 8000;
 export const DEFAULT_MAX_BYTES = 1_572_864; // 1.5 MB
 export const DEFAULT_MAX_REDIRECTS = 3;
-export const DEFAULT_USER_AGENT = 'GEO-Audit/1.0 (+https://geo-audit.pages.dev)';
+export const DEFAULT_USER_AGENT = 'GEO-Audit/1.0 (+https://geo-audit-c8g.pages.dev)';
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
