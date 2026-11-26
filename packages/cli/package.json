@@ -1,0 +1,25 @@
+{
+  "name": "ai-visibility-audit",
+  "version": "2.0.0",
+  "description": "Zero-dependency CLI & CI auditor for AI Search & Bot Accessibility (OAI-SearchBot, Claude-SearchBot, PerplexityBot), Cloudflare/WAF challenges, SSR parity, and JSON-LD citation readiness.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "ai-visibility-audit": "./bin/ai-visibility-audit.mjs",
+    "geo-audit": "./bin/ai-visibility-audit.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "ai-search",
+    "geo-audit",
+    "robots-txt",
+    "oai-searchbot",
+    "claudebot",
+    "perplexitybot",
+    "ssr-parity",
+    "json-ld",
+    "sarif"
+  ]
+}

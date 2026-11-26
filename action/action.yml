@@ -1,0 +1,87 @@
+name: 'AI Search & Bot Accessibility Audit (GEO-Audit v2)'
+description: 'Audit any URL or staging deployment for AI search crawler access, WAF bot-blocks, SSR parity, JSON-LD, and citation readiness.'
+author: 'guyamos99'
+branding:
+  icon: 'search'
+  color: 'blue'
+
+inputs:
+  url:
+    description: 'Target URL to audit (e.g. https://example.com)'
+    required: true
+  min-score:
+    description: 'Minimum passing GEO score (0-100). Fails CI step if score is below threshold.'
+    required: false
+    default: '80'
+  pro-key:
+    description: 'Optional Universal Gumroad Pro License Key to unlock full --sitemap crawl and SARIF output.'
+    required: false
+    default: ''
+  sitemap:
+    description: 'Crawl origin /sitemap.xml (requires pro-key).'
+    required: false
+    default: 'false'
+  sarif-file:
+    description: 'Optional file path to write SARIF 2.1.0 security report (requires pro-key).'
+    required: false
+    default: ''
+  generate-llms:
+    description: 'Optional path to write generated llms.txt file.'
+    required: false
+    default: ''
+
+outputs:
+  score:
+    description: 'Overall GEO-Audit score (0-100)'
+    value: ${{ steps.run-audit.outputs.score }}
+  grade:
+    description: 'Letter grade (A, B, C, D, F)'
+    value: ${{ steps.run-audit.outputs.grade }}
+  waf-blocked:
+    description: 'Whether Cloudflare/WAF challenge or blocking status was detected'
+    value: ${{ steps.run-audit.outputs.waf_blocked }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Node.js 22
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Run AI Search & Bot Accessibility Audit
+      id: run-audit
+      shell: bash
+      env:
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_PRO_KEY: ${{ inputs.pro-key }}
+        INPUT_SITEMAP: ${{ inputs.sitemap }}
+        INPUT_SARIF: ${{ inputs.sarif-file }}
+        INPUT_LLMS: ${{ inputs.generate-llms }}
+      run: |
+        set -euo pipefail
+        ARGS=("$INPUT_URL" "--json")
+        if [ -n "$INPUT_MIN_SCORE" ]; then
+          ARGS+=("--min-score" "$INPUT_MIN_SCORE")
+        fi
+        if [ -n "$INPUT_PRO_KEY" ]; then
+          ARGS+=("--pro-key" "$INPUT_PRO_KEY")
+        fi
+        if [ "$INPUT_SITEMAP" = "true" ]; then
+          ARGS+=("--sitemap")
+        fi
+        if [ -n "$INPUT_SARIF" ]; then
+          ARGS+=("--sarif" "$INPUT_SARIF")
+        fi
+        if [ -n "$INPUT_LLMS" ]; then
+          ARGS+=("--generate-llms" "$INPUT_LLMS")
+        fi
+
+        node "${{ github.action_path }}/../cli/geo-audit.mjs" "${ARGS[@]}" > /tmp/geo_audit_out.json
+        SCORE=$(node -e 'const d=require("/tmp/geo_audit_out.json"); console.log(d.score ?? d.summary?.averageScore ?? 0);')
+        GRADE=$(node -e 'const d=require("/tmp/geo_audit_out.json"); console.log(d.grade ?? "A");')
+        WAF=$(node -e 'const d=require("/tmp/geo_audit_out.json"); console.log(Boolean(d.v2?.wafProbe?.aiCrawlersLikelyBlocked));')
+        echo "score=$SCORE" >> "$GITHUB_OUTPUT"
+        echo "grade=$GRADE" >> "$GITHUB_OUTPUT"
+        echo "waf_blocked=$WAF" >> "$GITHUB_OUTPUT"

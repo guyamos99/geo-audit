@@ -1,14 +1,11 @@
-# GEO-Audit — AI Search Crawlers Explicitly Welcomed
-User-agent: *
-Allow: /
-
-User-agent: GPTBot
-Allow: /
-
+# GEO-Audit v2 — Explicit AI Search & Citation Crawler Policy
 User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
 Allow: /
 
 User-agent: ClaudeBot
@@ -17,10 +14,16 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: GPTBot
+Allow: /
+
 User-agent: Google-Extended
 Allow: /
 
 User-agent: Applebot-Extended
+Allow: /
+
+User-agent: *
 Allow: /
 
 Sitemap: https://geo-audit-c8g.pages.dev/sitemap.xml

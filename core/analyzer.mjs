@@ -4,9 +4,13 @@
  */
 
 import { evaluateAiBots, looksLikeHtmlDocument } from './robots.mjs';
+import { evaluateAiBotsV2 } from './robots_v2.mjs';
 import { analyzeHtml } from './html_parser.mjs';
 import { validateLlmsTxt, generateLlmsTxt } from './llms_generator.mjs';
 import { safeFetch, validateTargetUrl, SsrfError, FetchError } from './ssrf.mjs';
+import { probeCloudflareAndWaf } from './waf_probe.mjs';
+import { checkSsrParity } from './ssr_parity.mjs';
+import { evaluateCitationReadiness } from './citation_readiness.mjs';
 
 const KEY_ENTITY_TYPES = new Set([
   'organization',
@@ -109,11 +113,13 @@ function buildJsonLdSnippet(url, title, description) {
  * }} input
  */
 export function auditPage(input) {
+  const startPerf = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const {
     url,
     html = '',
     htmlStatus = 200,
     contentType = 'text/html',
+    responseHeaders = null,
     robotsTxt = '',
     robotsStatus = 404,
     robotsContentType = '',
@@ -124,6 +130,7 @@ export function auditPage(input) {
     llmsFullContentType = '',
     llmsFullText = '',
     xRobotsTag = '',
+    apifyAffiliateRef = '',
   } = input || {};
 
   let parsedUrl;
@@ -628,6 +635,30 @@ export function auditPage(input) {
     },
   };
 
+  const wafProbe = probeCloudflareAndWaf({
+    status: htmlStatus,
+    headers: responseHeaders || (xRobotsTag ? { 'x-robots-tag': xRobotsTag } : {}),
+    html,
+  });
+  const robotsAiCheck = evaluateAiBotsV2(robotsTxt, pagePath, robotsStatus, robotsContentType);
+  const ssrParity = checkSsrParity(html, parsedUrl.href, { xRobotsTag, htmlAnalysis });
+  const citationReadiness = evaluateCitationReadiness({
+    url: parsedUrl.href,
+    html,
+    robotsTxt,
+    robotsStatus,
+    robotsContentType,
+    llmsTxt,
+    llmsStatus,
+    llmsContentType,
+    htmlAnalysis,
+    botReport,
+    llmsReport,
+  });
+  const endPerf = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const cpuMs = Number(Math.max(0.05, endPerf - startPerf).toFixed(3));
+  const refParam = apifyAffiliateRef ? `?fpr=${encodeURIComponent(apifyAffiliateRef)}` : '';
+
   return {
     url: parsedUrl.href,
     origin: parsedUrl.origin,
@@ -684,6 +715,19 @@ export function auditPage(input) {
     },
     fixes,
     generatedLlmsTxt,
+    v2: {
+      version: '2.0.0',
+      cpuMs,
+      wafProbe,
+      robotsAiCheck,
+      ssrParity,
+      citationReadiness,
+      apifyBulkCta: {
+        actorName: 'guyamos99/ai-search-geo-auditor',
+        url: `https://apify.com/guyamos99/ai-search-geo-auditor${refParam}`,
+        pricingSummary: '$0.008 per URL audited (Pay-Per-Event, 1,000+ URLs with rendered Playwright DOM vs Raw HTML parity)',
+      },
+    },
     // Internal helper payload (stripped or retained by callers as needed)
     _extracted: {
       sameOriginLinks: htmlAnalysis.sameOriginLinks,
@@ -747,6 +791,7 @@ export async function auditUrl(rawUrl, options = {}) {
     maxBytes = 1_572_864,
     fetchImpl = globalThis.fetch,
     includeExtracted = false,
+    apifyAffiliateRef = '',
   } = options;
 
   const check = validateTargetUrl(rawUrl, { allowPrivate });
@@ -783,6 +828,7 @@ export async function auditUrl(rawUrl, options = {}) {
     html: page.text,
     htmlStatus: page.status,
     contentType: page.contentType,
+    responseHeaders: page.headers,
     robotsTxt: robots ? robots.text : '',
     robotsStatus: robots ? robots.status : 0,
     robotsContentType: robots ? robots.contentType : '',
@@ -793,6 +839,7 @@ export async function auditUrl(rawUrl, options = {}) {
     llmsFullContentType: llmsFull ? llmsFull.contentType : '',
     llmsFullText: llmsFull ? llmsFull.text : '',
     xRobotsTag: page.headers?.get?.('x-robots-tag') || '',
+    apifyAffiliateRef,
   });
 
   if (!includeExtracted) {

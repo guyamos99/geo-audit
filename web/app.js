@@ -537,6 +537,75 @@ document.addEventListener('DOMContentLoaded', () => {
         .join('');
     }
 
+    // v2 Deep Diagnostics
+    const v2Container = document.getElementById('v2-diagnostics-container');
+    const v2CpuCaption = document.getElementById('v2-cpu-caption');
+    const apifyBulkBtn = document.getElementById('apify-bulk-cta-btn');
+
+    if (data.v2 && v2Container) {
+      if (v2CpuCaption) {
+        v2CpuCaption.textContent = `Edge CPU: ${data.v2.cpuMs || 1.2}ms`;
+      }
+      if (apifyBulkBtn && data.v2.apifyBulkCta?.url) {
+        apifyBulkBtn.href = data.v2.apifyBulkCta.url;
+        document.querySelectorAll('.js-apify-cta').forEach((el) => {
+          el.setAttribute('href', data.v2.apifyBulkCta.url);
+        });
+      }
+      const waf = data.v2.wafProbe || {};
+      const parity = data.v2.ssrParity || {};
+      const cit = data.v2.citationReadiness || {};
+      const rows = [
+        {
+          label: 'Cloudflare / WAF Bot Probe',
+          summary: waf.aiCrawlersLikelyBlocked
+            ? `Blocked / Challenge detected (${waf.wafVendor || 'WAF'})`
+            : `Clear — no bot challenge interstitial (${waf.wafVendor || 'Origin'})`,
+          score: Number(waf.score ?? 100),
+          max: 100,
+        },
+        {
+          label: 'SSR Text-to-Script Parity',
+          summary: `Grade: ${parity.parityGrade || 'HIGH_PARITY'} · Text/Script ratio: ${parity.textToScriptRatio ?? 1} (${parity.wordCount ?? 0} raw words)`,
+          score: parity.csrOnlyDetected ? 15 : parity.parityGrade === 'HIGH_PARITY' ? 100 : 70,
+          max: 100,
+        },
+        {
+          label: 'Citation Readiness & First-100w',
+          summary: `First 100 words: ${cit.first100Words?.score ?? 85}/100 · JSON-LD entities: ${(cit.jsonLd?.matchedCoreSchemas || []).join(', ') || 'none'}`,
+          score: Number(cit.overallCitationScore ?? 85),
+          max: 100,
+        },
+      ];
+      v2Container.innerHTML = rows
+        .map((r) => {
+          const rTone = scoreTone(r.score, r.max);
+          return `
+            <div class="pillar-row">
+              <div class="pillar-info">
+                <div class="pillar-name">${escapeHtml(r.label)}</div>
+                <div class="pillar-summary">${escapeHtml(r.summary)}</div>
+              </div>
+              <div class="pillar-bar-track">
+                <div class="pillar-bar-fill is-${rTone}" style="width: ${r.score}%"></div>
+              </div>
+              <div class="pillar-score">${r.score} / ${r.max}</div>
+            </div>
+          `;
+        })
+        .join('');
+    } else if (v2Container) {
+      v2Container.innerHTML = `
+        <div class="pillar-row">
+          <div class="pillar-info">
+            <div class="pillar-name">Cloudflare / WAF Bot Probe &amp; SSR Parity</div>
+            <div class="pillar-summary">Run a live URL audit to inspect WAF challenge headers, SSR text-to-script ratio, and First-100-Words citation readiness.</div>
+          </div>
+          <div class="pillar-score">v2 Ready</div>
+        </div>
+      `;
+    }
+
     // llms.txt workspace
     llmsEditor.value = data.generatedLlmsTxt || '';
     updateTokenCounter();
@@ -612,7 +681,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     presetButtons.forEach((b) => b.classList.remove('is-active'));
-    setStatus('Fetching raw HTML, /robots.txt, /llms.txt, and /llms-full.txt…', 'info');
+    setStatus('Fetching raw HTML, /robots.txt, WAF probe, SSR parity, and citation signals…', 'info');
     setLoading(true);
 
     try {
@@ -643,4 +712,92 @@ document.addEventListener('DOMContentLoaded', () => {
       setLoading(false);
     }
   });
+
+  // Pro Bulk Auditor & Universal License Verification
+  const bulkForm = document.getElementById('bulk-audit-form');
+  const licenseInput = document.getElementById('pro-license-input');
+  const bulkUrlsInput = document.getElementById('bulk-urls-input');
+  const bulkStatus = document.getElementById('bulk-status');
+  const bulkResultsWrap = document.getElementById('bulk-results-wrap');
+  const bulkTbody = document.getElementById('bulk-results-tbody');
+  const bulkCsvBtn = document.getElementById('bulk-export-csv-btn');
+  const bulkMdBtn = document.getElementById('bulk-export-md-btn');
+  let cachedProToken = '';
+  let lastBulkResults = [];
+
+  if (bulkForm) {
+    bulkForm.addEventListener('submit', async (evt) => {
+      evt.preventDefault();
+      const licenseKey = (licenseInput?.value || '').trim();
+      const urls = (bulkUrlsInput?.value || '')
+        .split(/\r?\n/)
+        .map((u) => u.trim())
+        .filter(Boolean);
+
+      if (!licenseKey && !cachedProToken) {
+        bulkStatus.hidden = false;
+        bulkStatus.className = 'status-banner is-error';
+        bulkStatus.textContent = 'Enter your Universal Gumroad Pro License Key to run Bulk Audits.';
+        return;
+      }
+      if (urls.length === 0 || urls.length > 20) {
+        bulkStatus.hidden = false;
+        bulkStatus.className = 'status-banner is-error';
+        bulkStatus.textContent = 'Enter between 1 and 20 URLs (one per line). For 100+ URLs, use the Apify Cloud Actor.';
+        return;
+      }
+
+      bulkStatus.hidden = false;
+      bulkStatus.className = 'status-banner is-info';
+      bulkStatus.textContent = `Verifying Pro key and auditing ${urls.length} URL(s)…`;
+
+      try {
+        const res = await fetch('/api/audit-bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            license_key: licenseKey,
+            token: cachedProToken,
+            urls,
+          }),
+        });
+        const payload = await res.json().catch(() => null);
+        if (!res.ok || !payload) {
+          bulkStatus.className = 'status-banner is-error';
+          bulkStatus.textContent = payload?.error || `Bulk audit failed (HTTP ${res.status}).`;
+          return;
+        }
+        if (payload.token) cachedProToken = payload.token;
+        lastBulkResults = payload.results || [];
+        bulkStatus.className = 'status-banner is-info';
+        bulkStatus.textContent = `Audited ${payload.summary.totalUrls} URLs — Average GEO Score: ${payload.summary.averageScore}/100`;
+        bulkResultsWrap.hidden = false;
+        if (bulkCsvBtn) bulkCsvBtn.hidden = false;
+        if (bulkMdBtn) bulkMdBtn.hidden = false;
+
+        bulkTbody.innerHTML = lastBulkResults
+          .map((item) => {
+            if (item.error) {
+              return `<tr><td>${escapeHtml(item.url)}</td><td>0</td><td>ERR</td><td colspan="4">${escapeHtml(item.error)}</td></tr>`;
+            }
+            const waf = item.v2?.wafProbe?.aiCrawlersLikelyBlocked ? 'Blocked' : 'Clear';
+            const parity = item.v2?.ssrParity?.parityGrade || 'OK';
+            const bots = `${item.robots?.allowedSearchCount ?? 0}/${item.robots?.searchTotal ?? 4}`;
+            return `<tr>
+              <td>${escapeHtml(item.url)}</td>
+              <td><strong>${item.score}</strong>/100</td>
+              <td>${escapeHtml(item.grade)}</td>
+              <td>${escapeHtml(waf)}</td>
+              <td><code>${escapeHtml(parity)}</code></td>
+              <td>${item.html?.wordCount ?? 0}</td>
+              <td>${escapeHtml(bots)}</td>
+            </tr>`;
+          })
+          .join('');
+      } catch {
+        bulkStatus.className = 'status-banner is-error';
+        bulkStatus.textContent = 'Could not reach /api/audit-bulk.';
+      }
+    });
+  }
 });

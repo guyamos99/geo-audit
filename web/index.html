@@ -227,6 +227,15 @@
             </div>
           </div>
 
+          <!-- v2 Deep Diagnostics: WAF Probe, SSR Parity & Citation Readiness -->
+          <div class="report-block" id="v2-diagnostics-block">
+            <div class="block-heading-row">
+              <h3>v2 Deep Diagnostics (WAF Probe · SSR Parity · First-100w Citability)</h3>
+              <span class="block-caption" id="v2-cpu-caption">Edge CPU &lt;8ms</span>
+            </div>
+            <div class="pillars-list" id="v2-diagnostics-container"></div>
+          </div>
+
           <!-- Prioritized Fixes -->
           <div class="report-block">
             <div class="block-heading-row">
@@ -259,15 +268,76 @@
             <textarea id="llms-editor" class="code-editor" rows="12" spellcheck="false"></textarea>
           </div>
 
-          <!-- Contextual Upgrade Bar -->
+          <!-- Contextual Upgrade Bar + Apify Cloud Bulk Affiliate Bridge -->
           <div class="upgrade-strip">
             <div class="upgrade-strip-copy">
-              <strong>Need full-site coverage?</strong>
-              <span>Crawl up to 500 pages via <code>sitemap.xml</code>, build <code>llms-full.txt</code>, automate weekly PRs with GitHub Actions, and export white-label agency reports.</span>
+              <strong>Need full-site coverage or 1,000+ URL Cloud Crawling?</strong>
+              <span>Unlock 20-URL instant Bulk Web Audits, CLI Sitemap crawling &amp; SARIF CI gates with your Universal Gumroad Pro Key ($29) — or run 1,000+ URLs with rendered Playwright DOM vs. Raw HTML comparison on Apify Cloud ($0.008/URL).</span>
             </div>
-            <a href="https://amosphere817.gumroad.com/l/geo-audit-pro" class="btn btn-primary btn-sm js-pro-cta">
-              Upgrade to Pro — $29
-            </a>
+            <div class="workspace-actions">
+              <a href="https://amosphere817.gumroad.com/l/geo-audit-pro" class="btn btn-primary btn-sm js-pro-cta">
+                Get Universal Pro Key — $29
+              </a>
+              <a href="https://apify.com/guyamos99/ai-search-geo-auditor" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" id="apify-bulk-cta-btn">
+                Run Bulk on Apify Cloud
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pro Bulk URL Auditor & Universal Gumroad License Verifier -->
+    <section id="pro-bulk" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2>Pro Bulk URL Auditor &amp; Universal License Key</h2>
+          <p>
+            One Universal Gumroad Pro Key unlocks Bulk Web Audits (up to 20 URLs/run with CSV &amp; Markdown export),
+            <code>npx ai-visibility-audit --pro-key</code> Sitemap crawling, and GitHub Security SARIF reports.
+          </p>
+        </div>
+        <article class="report-shell" style="padding: 1.5rem;">
+          <form id="bulk-audit-form" novalidate>
+            <div style="display: grid; gap: 1rem; grid-template-columns: 1fr;">
+              <div>
+                <label for="pro-license-input" style="font-weight: 600; display: block; margin-bottom: 0.35rem;">Universal Gumroad Pro License Key</label>
+                <input id="pro-license-input" type="text" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'JetBrains Mono', monospace;">
+              </div>
+              <div>
+                <label for="bulk-urls-input" style="font-weight: 600; display: block; margin-bottom: 0.35rem;">URLs to Audit in Bulk (1 per line, up to 20 URLs per Worker batch)</label>
+                <textarea id="bulk-urls-input" class="code-editor" rows="5" placeholder="https://example.com&#10;https://example.com/docs&#10;https://example.com/pricing"></textarea>
+              </div>
+              <div class="workspace-actions" style="justify-content: space-between; flex-wrap: wrap;">
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                  <button type="submit" class="btn btn-primary btn-sm" id="bulk-audit-submit">Verify Key &amp; Run Bulk Audit</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="bulk-export-csv-btn" hidden>Download CSV</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="bulk-export-md-btn" hidden>Copy Markdown Report</button>
+                </div>
+                <a href="https://apify.com/guyamos99/ai-search-geo-auditor" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm js-apify-cta">
+                  Need 100–10,000+ URLs? Run on Apify Store ($0.008/URL) →
+                </a>
+              </div>
+            </div>
+          </form>
+          <div id="bulk-status" class="status-banner" role="status" aria-live="polite" hidden style="margin-top: 1rem;"></div>
+          <div id="bulk-results-wrap" hidden style="margin-top: 1.25rem;">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">URL</th>
+                    <th scope="col">Score</th>
+                    <th scope="col">Grade</th>
+                    <th scope="col">WAF Probe</th>
+                    <th scope="col">SSR Parity</th>
+                    <th scope="col">Words</th>
+                    <th scope="col">Search Bots</th>
+                  </tr>
+                </thead>
+                <tbody id="bulk-results-tbody"></tbody>
+              </table>
+            </div>
           </div>
         </article>
       </div>
@@ -486,13 +556,51 @@
           </details>
 
           <details class="faq-item">
-            <summary>What runtime is required for the CLI and Pro Toolkit?</summary>
+            <summary>What runtime is required for the CLI, GitHub Action, and MCP Server?</summary>
             <p>
-              Node.js 20 LTS or Node.js 24 LTS with zero <code>npm install</code> step required. Unzip
-              <code>geo-audit-pro-v1.0.0.zip</code> and run <code>node bin/geo-audit-pro.mjs https://yoursite.com</code>
-              immediately.
+              Node.js 20 LTS, 22 LTS, or 24 LTS with zero external dependencies. Run
+              <code>npx ai-visibility-audit https://yoursite.com</code> or launch the MCP server via
+              <code>npx -y -p ai-visibility-audit geo-audit-mcp</code>.
             </p>
           </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Micro-Tools & Computed Technical Benchmarks Hub (14 Dedicated Pages) -->
+    <section id="tools-benchmarks" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2>Interactive AI Visibility Micro-Tools &amp; Platform Benchmarks</h2>
+          <p>
+            Free zero-signup engineering calculators, validators, and empirical raw-HTML crawlability benchmarks.
+          </p>
+        </div>
+        <div class="pricing-grid">
+          <article class="pricing-card">
+            <h3>Interactive Engineering Micro-Tools</h3>
+            <ul class="feature-list">
+              <li><a href="/tools/ai-robots-txt-generator.html">AI <code>robots.txt</code> Generator &amp; RFC 9309 Rule Tester</a></li>
+              <li><a href="/tools/js-free-ai-bot-previewer.html">JS-Free AI Bot Raw HTML Previewer &amp; SSR Parity Calculator</a></li>
+              <li><a href="/tools/json-ld-citation-validator.html">Schema.org JSON-LD Citation &amp; Entity Graph Validator</a></li>
+              <li><a href="/tools/ai-crawler-waf-benchmark.html">AI Crawler Blocklist &amp; Cloudflare/WAF Challenge Analyzer</a></li>
+              <li><a href="/tools/first-100-words-citation-scorer.html">First-100-Words Direct Answer &amp; Citation Readiness Scorer</a></li>
+            </ul>
+          </article>
+          <article class="pricing-card">
+            <h3>Empirical Platform &amp; Stack Benchmarks</h3>
+            <ul class="feature-list">
+              <li><a href="/benchmarks/nextjs-vs-react-spa-ai-crawlability.html">Next.js App Router SSR vs. React CSR SPA Crawlability</a></li>
+              <li><a href="/benchmarks/shopify-ai-search-visibility.html">Shopify Storefront AI Search Visibility &amp; Product JSON-LD</a></li>
+              <li><a href="/benchmarks/wordpress-vs-webflow-geo-audit.html">WordPress vs. Webflow Raw HTML &amp; Citation Benchmark</a></li>
+              <li><a href="/benchmarks/cloudflare-bot-fight-mode-ai-crawlers.html">Cloudflare Bot Fight Mode vs. Live AI Search Crawlers</a></li>
+              <li><a href="/benchmarks/astro-vs-docusaurus-docs-citability.html">Astro Starlight vs. Docusaurus vs. Mintlify Docs Citability</a></li>
+              <li><a href="/benchmarks/vercel-vs-cloudflare-pages-headers.html">Vercel vs. Cloudflare Pages Edge Headers for AI Bots</a></li>
+              <li><a href="/benchmarks/b2b-saas-json-ld-entity-coverage.html">B2B SaaS JSON-LD Entity Graph Coverage Benchmark</a></li>
+              <li><a href="/benchmarks/search-vs-training-ai-bots-matrix.html">2026 Live Search Citation Bots vs. Model Training Crawlers</a></li>
+              <li><a href="/benchmarks/spa-soft-404-and-robots-contradictions.html">SPA Soft-404 Traps &amp; <code>robots.txt</code> vs. <code>/llms.txt</code> Contradictions</a></li>
+            </ul>
+          </article>
         </div>
       </div>
     </section>

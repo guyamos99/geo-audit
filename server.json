@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.github.guyamos99/geo-audit",
+  "title": "GEO-Audit — AI Search & Bot Accessibility Auditor",
+  "description": "Zero-dependency MCP server auditing AI search crawlers, WAF bot challenges, SSR parity & JSON-LD.",
+  "version": "2.0.0",
+  "repository": {
+    "url": "https://github.com/guyamos99/geo-audit",
+    "source": "github"
+  },
+  "websiteUrl": "https://geo-audit-c8g.pages.dev",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "ai-visibility-audit",
+      "version": "2.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

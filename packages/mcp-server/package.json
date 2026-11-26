@@ -1,0 +1,14 @@
+{
+  "name": "@geo-audit/mcp-server",
+  "version": "2.0.0",
+  "description": "Zero-dependency MCP Server (stdio & Streamable HTTP) for AI Search & Bot Accessibility Auditing.",
+  "mcpName": "io.github.guyamos99/geo-audit",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "geo-audit-mcp": "./src/index.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,27 +1,33 @@
 {
-  "name": "geo-audit",
-  "version": "1.0.0",
-  "description": "Zero-dependency AI Search Visibility (GEO) & llms.txt audit engine, CLI, and Cloudflare Pages web app.",
+  "name": "ai-visibility-audit",
+  "version": "2.0.0",
+  "description": "Zero-dependency AI Search & Bot Accessibility Auditor (OAI-SearchBot, Claude-SearchBot, PerplexityBot), Cloudflare/WAF Probe, SSR Parity, CLI, MCP Server, and Cloudflare Pages web suite.",
+  "mcpName": "io.github.guyamos99/geo-audit",
   "type": "module",
   "license": "MIT",
   "engines": {
     "node": ">=20.0.0"
   },
   "bin": {
-    "geo-audit": "./cli/geo-audit.mjs"
+    "geo-audit": "./cli/geo-audit.mjs",
+    "ai-visibility-audit": "./cli/geo-audit.mjs",
+    "geo-audit-mcp": "./packages/mcp-server/src/index.mjs"
   },
   "scripts": {
-    "test": "node --test tests/test_geo_audit.mjs"
+    "test": "node --test tests/test_geo_audit.mjs tests/test_v2_suite.mjs"
   },
   "keywords": [
     "geo",
     "generative-engine-optimization",
-    "llms-txt",
     "ai-search",
+    "oai-searchbot",
+    "claude-searchbot",
+    "perplexitybot",
     "robots-txt",
-    "seo",
-    "chatgpt",
-    "claude",
-    "perplexity"
+    "ssr-parity",
+    "cloudflare-waf",
+    "mcp-server",
+    "llms-txt",
+    "seo"
   ]
 }

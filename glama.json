@@ -1,0 +1,11 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "maintainers": [
+    "guyamos99"
+  ],
+  "name": "GEO-Audit AI Search & Bot Accessibility MCP",
+  "description": "Zero-dependency MCP server to audit websites for OAI-SearchBot, Claude-SearchBot, PerplexityBot access, Cloudflare/WAF challenges, SSR HTML parity, and JSON-LD citation readiness.",
+  "license": "MIT",
+  "homepage": "https://geo-audit-c8g.pages.dev",
+  "repository": "https://github.com/guyamos99/geo-audit"
+}

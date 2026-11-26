@@ -234,6 +234,7 @@ export function createAuditHandler(runtimeOptions = {}) {
         allowPrivate,
         fetchImpl,
         timeoutMs,
+        apifyAffiliateRef: context?.env?.APIFY_AFFILIATE_REF || '',
       });
       if (!allowPrivate) {
         const telemetryPromise = recordAuditTelemetry(normalized).catch(() => {});

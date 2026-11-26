@@ -1,0 +1,61 @@
+name: CI, IndexNow Ping & npm Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run full unit, dogfood & v2 integration test suite
+        run: npm test
+
+      - name: Verify interactive micro-tools & computed benchmark pages
+        run: node scripts/build_interactive_pages.mjs
+
+      - name: Ping IndexNow (Bing / Yandex / IndexNow engines) on main push
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const xml = fs.readFileSync("web/sitemap.xml", "utf8");
+            const urls = (xml.match(/<loc>([^<]+)<\/loc>/g) || []).map((m) => m.replace(/<\/?loc>/g, "").trim());
+            const payload = JSON.stringify({
+              host: "geo-audit-c8g.pages.dev",
+              key: "7f4e9a2c1b8d4e6f9a0c3b5d7e1f2a4c",
+              keyLocation: "https://geo-audit-c8g.pages.dev/7f4e9a2c1b8d4e6f9a0c3b5d7e1f2a4c.txt",
+              urlList: urls
+            });
+            fetch("https://api.indexnow.org/indexnow", {
+              method: "POST",
+              headers: { "Content-Type": "application/json; charset=utf-8" },
+              body: payload
+            }).then((r) => console.log("IndexNow status:", r.status)).catch((e) => console.log("IndexNow note:", e.message));
+          '
+
+      - name: Publish to npm Registry on version tag (when NPM_TOKEN is configured)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "${NODE_AUTH_TOKEN:-}" ]; then
+            npm config set //registry.npmjs.org/:_authToken "$NODE_AUTH_TOKEN"
+            npm publish --access public
+          else
+            echo "NPM_TOKEN secret not yet configured; skipping automated npm publish."
+          fi
