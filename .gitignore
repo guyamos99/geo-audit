@@ -13,5 +13,6 @@ __pycache__/
 pro/
 dist/
 marketing/
-scripts/
+scripts/*
+!scripts/build_interactive_pages.mjs
 LAUNCH_GUIDE_5_CLICKS_HE.md
