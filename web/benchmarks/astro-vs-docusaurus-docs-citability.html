@@ -117,33 +117,6 @@
           <div id="ssr-calc-output" class="status-banner is-info"></div>
         </div>
       </div>
-      <script>
-        document.addEventListener('DOMContentLoaded', () => {
-          const input = document.getElementById('ssr-html-input');
-          const btn = document.getElementById('ssr-calc-btn');
-          const out = document.getElementById('ssr-calc-output');
-          function run() {
-            const raw = input.value || '';
-            const scripts = raw.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [];
-            let scriptBytes = 0;
-            scripts.forEach((s) => { scriptBytes += s.length; });
-            const textOnly = raw
-              .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
-              .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
-              .replace(/<[^>]+>/g, ' ')
-              .replace(/\s+/g, ' ')
-              .trim();
-            const words = textOnly ? textOnly.split(' ').filter(Boolean) : [];
-            const ratio = scriptBytes > 0 ? (textOnly.length / scriptBytes).toFixed(3) : '10.000';
-            const hasRootShell = /id=["'](root|app|__next)["'][^>]*>\s*<\/div>/i.test(raw) && words.length < 50;
-            const grade = hasRootShell ? 'CSR_ONLY_SHELL (CRITICAL)' : words.length >= 40 ? 'HIGH_PARITY' : 'LOW_SSR_PARITY';
-            out.className = hasRootShell ? 'status-banner is-error' : 'status-banner is-info';
-            out.textContent = 'Visible Raw Words: ' + words.length + ' | Script Tags: ' + scripts.length + ' (' + scriptBytes + ' B) | Text-to-Script Ratio: ' + ratio + ' | Verdict: ' + grade;
-          }
-          btn.addEventListener('click', run);
-          run();
-        });
-      </script>
     
 
         <div class="report-block" style="margin-top: 2rem;">
@@ -227,5 +200,6 @@ npx ai-visibility-audit https://yourdomain.com --pro-key=YOUR_GUMROAD_KEY --site
       </div>
     </div>
   </footer>
+  <script src="/tools-widget.js" defer></script>
 </body>
 </html>

@@ -109,28 +109,6 @@
         <div id="f100-output" class="status-banner is-info"></div>
       </div>
     </div>
-    <script>
-      document.addEventListener('DOMContentLoaded', () => {
-        const input = document.getElementById('f100-input');
-        const btn = document.getElementById('f100-btn');
-        const out = document.getElementById('f100-output');
-        function scoreText() {
-          const text = (input.value || '').trim();
-          const words = text.split(/\s+/).filter(Boolean).slice(0, 100);
-          const snippet = words.join(' ');
-          let pts = 0;
-          if (words.length >= 40) pts += 35;
-          else if (words.length >= 15) pts += 15;
-          if (/\b(is|provides|enables|automates|helps|audits|validates|delivers|offers|measures)\b/i.test(snippet)) pts += 25;
-          if (/(\d+%|\$\d+|\d+\s*(ms|seconds|pages|pillars|pts)|RFC\s*\d+|v\d+)/i.test(snippet)) pts += 20;
-          if (words.length >= 10) pts += 20;
-          out.className = pts >= 75 ? 'status-banner is-info' : 'status-banner is-error';
-          out.textContent = 'First-100-Words Citation Score: ' + pts + '/100 (' + words.length + ' opening words evaluated)';
-        }
-        btn.addEventListener('click', scoreText);
-        scoreText();
-      });
-    </script>
   
 
         <div class="report-block" style="margin-top: 2rem;">
@@ -214,5 +192,6 @@ npx ai-visibility-audit https://yourdomain.com --pro-key=YOUR_GUMROAD_KEY --site
       </div>
     </div>
   </footer>
+  <script src="/tools-widget.js" defer></script>
 </body>
 </html>

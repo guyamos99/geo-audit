@@ -124,34 +124,6 @@
           <div id="jsonld-output" class="status-banner is-info"></div>
         </div>
       </div>
-      <script>
-        document.addEventListener('DOMContentLoaded', () => {
-          const input = document.getElementById('jsonld-input');
-          const btn = document.getElementById('jsonld-validate-btn');
-          const out = document.getElementById('jsonld-output');
-          function validate() {
-            try {
-              const parsed = JSON.parse(input.value);
-              const types = [];
-              const walk = (n) => {
-                if (!n || typeof n !== 'object') return;
-                if (Array.isArray(n)) { n.forEach(walk); return; }
-                if (n['@type']) types.push(String(n['@type']));
-                Object.values(n).forEach(walk);
-              };
-              walk(parsed);
-              const score = types.length >= 2 ? 15 : types.length === 1 ? 13 : 7;
-              out.className = 'status-banner is-info';
-              out.textContent = 'Valid JSON-LD! Detected @type entities (' + types.length + '): ' + (types.join(', ') || 'none') + ' · Structured Data Pillar Score: ' + score + '/15';
-            } catch (err) {
-              out.className = 'status-banner is-error';
-              out.textContent = 'Malformed JSON-LD Syntax Error: ' + err.message + ' · Structured Data Pillar Score: 0/15';
-            }
-          }
-          btn.addEventListener('click', validate);
-          validate();
-        });
-      </script>
     
 
         <div class="report-block" style="margin-top: 2rem;">
@@ -235,5 +207,6 @@ npx ai-visibility-audit https://yourdomain.com --pro-key=YOUR_GUMROAD_KEY --site
       </div>
     </div>
   </footer>
+  <script src="/tools-widget.js" defer></script>
 </body>
 </html>
