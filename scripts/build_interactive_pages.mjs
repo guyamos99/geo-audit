@@ -766,4 +766,13 @@ async function buildAndVerifyAll() {
   }
 }
 
-buildAndVerifyAll();
+export { buildAndVerifyAll };
+
+const isDirectEntry =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isDirectEntry) {
+  buildAndVerifyAll().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
